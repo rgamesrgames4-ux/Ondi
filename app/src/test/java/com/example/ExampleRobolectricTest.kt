@@ -4,6 +4,12 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import com.example.ui.studio.LivePreviewParser
+import com.example.ui.studio.StudioTemplates
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -18,17 +24,31 @@ class ExampleRobolectricTest {
   val composeTestRule = createAndroidComposeRule<MainActivity>()
 
   @Test
-  fun `home screen renders greeting bento cards and seeded chats`() {
-    composeTestRule.waitUntil(timeoutMillis = 5_000L) {
-      composeTestRule.onAllNodes(androidx.compose.ui.test.hasText("How my reading time changed"))
-        .fetchSemanticsNodes().isNotEmpty()
-    }
+  fun `studio launches with phone simulator and code editor and switches templates`() {
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithText("Ondi Studio").assertIsDisplayed()
+    composeTestRule.onNodeWithTag("phone_simulator_frame").assertIsDisplayed()
+    composeTestRule.onNodeWithTag("studio_code_editor_input").assertIsDisplayed()
     composeTestRule.onNodeWithText("Hello Yaqoob").assertIsDisplayed()
-    composeTestRule.onNodeWithTag("card_talk_with_ondi").assertIsDisplayed()
-    composeTestRule.onNodeWithTag("card_new_chat").assertIsDisplayed()
-    composeTestRule.onNodeWithTag("card_search_by_image").assertIsDisplayed()
-    composeTestRule.onNodeWithTag("prompt_input_field").assertIsDisplayed()
-    composeTestRule.onNodeWithText("How my reading time changed").assertIsDisplayed()
-    composeTestRule.onNodeWithText("Ideas for a rainy Sunday").assertIsDisplayed()
+
+    composeTestRule.onNodeWithTag("editor_tab_chat_list").performClick()
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithText("Whatsapp").assertIsDisplayed()
+  }
+
+  @Test
+  fun `live parser updates greeting badge and dark mode from code edits`() {
+    val updated = LivePreviewParser.replaceStringInCode(
+      StudioTemplates.ONDI_HOME_CODE,
+      "greeting",
+      "Hello Budi"
+    )
+    val toggledBadge = LivePreviewParser.toggleBooleanInCode(updated, "showBadge")
+    val toggledDark = LivePreviewParser.toggleBooleanInCode(toggledBadge, "darkMode")
+
+    val config = LivePreviewParser.parseOndiConfig(toggledDark)
+    assertEquals("Hello Budi", config.greeting)
+    assertFalse(config.showBadge)
+    assertTrue(config.darkMode)
   }
 }

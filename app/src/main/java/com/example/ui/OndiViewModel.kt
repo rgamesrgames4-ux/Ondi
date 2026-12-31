@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 sealed interface OndiScreen {
+    data object Studio : OndiScreen
     data object Home : OndiScreen
     data class Chat(val sessionId: String) : OndiScreen
     data object Talk : OndiScreen
@@ -60,7 +61,7 @@ class OndiViewModel(application: Application) : AndroidViewModel(application) {
     private val aiService = OndiAiService(application)
     private val userPrefs = UserPrefs(application)
 
-    private val _currentScreen = MutableStateFlow<OndiScreen>(OndiScreen.Home)
+    private val _currentScreen = MutableStateFlow<OndiScreen>(OndiScreen.Studio)
     val currentScreen: StateFlow<OndiScreen> = _currentScreen.asStateFlow()
 
     private val _activeSessionId = MutableStateFlow<String?>(null)
@@ -102,6 +103,11 @@ class OndiViewModel(application: Application) : AndroidViewModel(application) {
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = emptyList()
         )
+
+    fun navigateToStudio() {
+        _currentScreen.value = OndiScreen.Studio
+        _generationState.value = GenerationState.Idle
+    }
 
     fun navigateToHome() {
         _currentScreen.value = OndiScreen.Home

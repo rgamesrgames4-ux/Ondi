@@ -5,10 +5,13 @@ Asisten AI minimalis bergaya editorial pastel yang dibangun dengan **Kotlin**, *
 ## Cara Build APK Otomatis di GitHub
 
 1. Push proyek ini ke repositori **GitHub** (menggunakan tombol GitHub di AI Studio).
-2. Buka tab **Actions** di repositori GitHub Anda.
-3. Workflow **Build Android APK** akan berjalan otomatis setiap ada *push* ke branch `main`/`master` (atau klik **Run workflow** untuk menjalankan manual).
-4. Setelah selesai (tanda centang hijau), buka hasil run tersebut lalu unduh **Ondi-Debug-APK** pada bagian **Artifacts**.
-5. Ekstrak file ZIP tersebut untuk mendapatkan `app-debug.apk` dan install di perangkat Android Anda.
+2. Pastikan **`app/google-services.json`** ikut tersedia agar Firebase AI Logic aktif di APK:
+   - Jika repositori **Private**, pastikan file `app/google-services.json` ada di folder `app/`.
+   - Atau simpan isinya di **Settings → Secrets and variables → Actions → New repository secret** dengan nama **`GOOGLE_SERVICES_JSON`**.
+3. Buka tab **Actions** di repositori GitHub Anda.
+4. Workflow **Build Android APK** akan berjalan otomatis setiap ada *push* ke branch `main`/`master` (atau klik **Run workflow** untuk menjalankan manual).
+5. Setelah selesai (tanda centang hijau), buka hasil run tersebut lalu unduh **Ondi-Debug-APK** pada bagian **Artifacts**.
+6. Ekstrak file ZIP tersebut untuk mendapatkan `app-debug.apk` dan install di perangkat Android Anda.
 
 ## Fitur Utama
 

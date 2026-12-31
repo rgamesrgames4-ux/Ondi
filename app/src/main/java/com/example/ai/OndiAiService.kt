@@ -122,6 +122,15 @@ class OndiAiService(private val context: Context) {
         imageUriString: String? = null,
         onPartialText: (String) -> Unit
     ): String {
+        if (com.google.firebase.FirebaseApp.getApps(context).isEmpty()) {
+            val initialized = com.google.firebase.FirebaseApp.initializeApp(context)
+            if (initialized == null) {
+                throw IllegalStateException(
+                    "Default FirebaseApp is not initialized. File app/google-services.json belum ikut ter-bundle saat build APK — pastikan file tersebut ada di folder app/ (atau GitHub Secret GOOGLE_SERVICES_JSON) lalu build ulang."
+                )
+            }
+        }
+
         val bitmap = if (!imageUriString.isNullOrBlank()) {
             loadScaledBitmap(imageUriString)
         } else {

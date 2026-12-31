@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.activity.compose.BackHandler
 import com.example.ai.configureAppCheck
 import com.example.ui.OndiScreen
 import com.example.ui.OndiViewModel
@@ -37,6 +38,7 @@ import com.example.ui.screens.ChatScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.ImageSearchScreen
 import com.example.ui.screens.TalkScreen
+import com.example.ui.studio.StudioScreen
 import com.example.ui.theme.OndiTheme
 import kotlinx.coroutines.launch
 
@@ -95,7 +97,7 @@ private fun OndiAppRoot(viewModel: OndiViewModel) {
         AnimatedContent(
             targetState = screen,
             transitionSpec = {
-                if (targetState is OndiScreen.Home) {
+                if (targetState is OndiScreen.Studio || targetState is OndiScreen.Home) {
                     (fadeIn(tween(220)) + slideInHorizontally(tween(260)) { -it / 6 }) togetherWith
                         (fadeOut(tween(180)) + slideOutHorizontally(tween(220)) { it / 5 })
                 } else {
@@ -106,7 +108,24 @@ private fun OndiAppRoot(viewModel: OndiViewModel) {
             label = "ondi_navigation"
         ) { current ->
             when (current) {
+                is OndiScreen.Studio -> {
+                    StudioScreen(
+                        onOpenRealOndiApp = viewModel::navigateToHome,
+                        onOpenLivePrompt = { prompt ->
+                            viewModel.startNewChat(initialPrompt = prompt.ifBlank { null })
+                        },
+                        onOpenLiveTalk = viewModel::navigateToTalk,
+                        onOpenLiveImageSearch = viewModel::navigateToImageSearch,
+                        onShowMessage = { msg ->
+                            coroutineScope.launch {
+                                snackbarHostState.showSnackbar(msg)
+                            }
+                        }
+                    )
+                }
+
                 is OndiScreen.Home -> {
+                    BackHandler { viewModel.navigateToStudio() }
                     HomeScreen(
                         userName = settings.userName,
                         selectedModel = settings.selectedModel,

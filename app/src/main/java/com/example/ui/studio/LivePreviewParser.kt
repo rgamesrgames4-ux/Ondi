@@ -91,6 +91,64 @@ object LivePreviewParser {
             (trimmed.contains("<div") && trimmed.contains("</div>"))
     }
 
+    /**
+     * Strips accidental markdown code fences (```html ... ```) and trailing prose copied from chat,
+     * and sets a virtual 360px mobile viewport so WebView scales cleanly like a mini Infinix Hot 60i.
+     */
+    fun cleanHtmlForPreview(rawCode: String, virtualWidthPx: Int = 360): String {
+        var html = rawCode.trim()
+
+        // If user pasted a full chat reply containing a ```html ... ``` fenced block, extract it cleanly.
+        val fencedHtml = Regex("""```(?:html|htm)?\s*([\s\S]*?)```""", RegexOption.IGNORE_CASE)
+            .find(html)
+            ?.groupValues
+            ?.getOrNull(1)
+            ?.trim()
+        if (!fencedHtml.isNullOrBlank() && isHtmlCode(fencedHtml)) {
+            html = fencedHtml
+        } else {
+            html = html
+                .replace(Regex("""^\s*```(?:html|htm)?\s*""", RegexOption.IGNORE_CASE), "")
+                .replace(Regex("""\s*```\s*$"""), "")
+                .trim()
+        }
+
+        // Trim any stray chat prose before <!doctype/<html and after </html>.
+        val startIdx = listOf(
+            html.indexOf("<!doctype", ignoreCase = true),
+            html.indexOf("<html", ignoreCase = true)
+        ).filter { it >= 0 }.minOrNull()
+        if (startIdx != null && startIdx > 0) {
+            html = html.substring(startIdx)
+        }
+        val endTagIdx = html.lastIndexOf("</html>", ignoreCase = true)
+        if (endTagIdx >= 0) {
+            html = html.substring(0, endTagIdx + "</html>".length)
+        }
+
+        val viewportMeta =
+            """<meta name="viewport" content="width=$virtualWidthPx, maximum-scale=5.0, user-scalable=yes">"""
+        val existingViewport = Regex("""<meta[^>]*name=["']viewport["'][^>]*>""", RegexOption.IGNORE_CASE)
+        html = when {
+            existingViewport.containsMatchIn(html) ->
+                html.replace(existingViewport, viewportMeta)
+            html.contains("<head", ignoreCase = true) ->
+                html.replaceFirst(Regex("""(<head[^>]*>)""", RegexOption.IGNORE_CASE), "$1\n$viewportMeta")
+            html.contains("<html", ignoreCase = true) ->
+                html.replaceFirst(Regex("""(<html[^>]*>)""", RegexOption.IGNORE_CASE), "$1\n<head>$viewportMeta</head>")
+            else ->
+                """<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8">$viewportMeta</head><body>$html</body></html>"""
+        }
+
+        val guardCss = """<style id="ondi-sim-guard">html,body{max-width:${virtualWidthPx}px;overflow-x:hidden;box-sizing:border-box;}*,*::before,*::after{box-sizing:border-box;}</style>"""
+        html = if (html.contains("</head>", ignoreCase = true)) {
+            html.replaceFirst(Regex("""</head>""", RegexOption.IGNORE_CASE), "$guardCss\n</head>")
+        } else {
+            "$guardCss\n$html"
+        }
+        return html
+    }
+
     fun toggleBooleanInCode(code: String, key: String): String {
         val current = extractBoolean(code, key) ?: false
         val regex = Regex("""(\b$key\s*[=:]\s*)(true|false)\b""")

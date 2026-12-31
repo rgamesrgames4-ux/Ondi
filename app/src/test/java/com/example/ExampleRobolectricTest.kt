@@ -67,5 +67,20 @@ class ExampleRobolectricTest {
     assertEquals(LivePreviewParser.parseHexColor("#00ff88"), colonConfig.mintColor)
     assertTrue(LivePreviewParser.isHtmlCode(StudioTemplates.WEB_GAME_HTML))
     assertFalse(LivePreviewParser.isHtmlCode(StudioTemplates.ONDI_HOME_CODE))
+
+    val dirtyHtml = """
+      ```html
+      <!DOCTYPE html>
+      <html lang="id">
+      <head><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
+      <body><h1>Tebak Angka</h1></body>
+      </html>
+      ```
+      Penjelasan ekstra yang tidak boleh bocor.
+    """.trimIndent()
+    val cleaned = LivePreviewParser.cleanHtmlForPreview(dirtyHtml, virtualWidthPx = 360)
+    assertFalse(cleaned.contains("```"))
+    assertFalse(cleaned.contains("Penjelasan ekstra"))
+    assertTrue(cleaned.contains("width=360"))
   }
 }

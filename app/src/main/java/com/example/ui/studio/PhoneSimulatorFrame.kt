@@ -178,13 +178,13 @@ fun PhoneSimulatorPane(
                 .fillMaxWidth(),
             contentAlignment = Alignment.Center
         ) {
-            val targetAspect = 0.50f
+            val targetAspect = 0.45f // Infinix Hot 60i (720×1600, 20:9)
             val maxW = maxWidth
             val maxH = maxHeight
             val frameWidth = minOf(maxW, maxH * targetAspect).coerceAtLeast(136.dp)
             val frameHeight = minOf(maxH, frameWidth / targetAspect)
-            val outerCorner = if (frameStyle == DeviceFrameStyle.FRAMELESS) 18.dp else 30.dp
-            val bezelPadding = if (frameStyle == DeviceFrameStyle.FRAMELESS) 0.dp else 5.dp
+            val outerCorner = if (frameStyle == DeviceFrameStyle.FRAMELESS) 18.dp else 28.dp
+            val bezelPadding = if (frameStyle == DeviceFrameStyle.FRAMELESS) 0.dp else 4.dp
 
             Box(
                 modifier = Modifier
@@ -265,56 +265,64 @@ fun PhoneSimulatorPane(
             }
         }
 
-        // Bottom simulator control bar matching the little toolbar icons under Screenshot 2's phone frame
+        // Bottom simulator control bar: equal-width slots prevent the 4th icon from clipping on narrow 360dp phones
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 4.dp),
-            horizontalArrangement = Arrangement.Center,
+                .padding(top = 2.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(
                 onClick = onCycleFrameStyle,
-                modifier = Modifier.testTag("sim_frame_toggle")
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("sim_frame_toggle")
             ) {
                 Icon(
                     imageVector = Icons.Rounded.PhoneIphone,
                     contentDescription = "Switch device bezel",
                     tint = Color(0xFFB6BDC7),
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(17.dp)
                 )
             }
             IconButton(
                 onClick = onToggleSimTheme,
-                modifier = Modifier.testTag("sim_theme_toggle")
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("sim_theme_toggle")
             ) {
                 Icon(
                     imageVector = if (isDarkPreview) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
                     contentDescription = "Toggle simulator dark mode",
                     tint = Color(0xFFB6BDC7),
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(17.dp)
                 )
             }
             IconButton(
                 onClick = onResetCode,
-                modifier = Modifier.testTag("sim_reset_code")
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("sim_reset_code")
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Refresh,
                     contentDescription = "Reset template code",
                     tint = Color(0xFFB6BDC7),
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(17.dp)
                 )
             }
             IconButton(
                 onClick = onOpenFullApp,
-                modifier = Modifier.testTag("sim_open_full_app")
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("sim_open_full_app")
             ) {
                 Icon(
                     imageVector = Icons.Rounded.OpenInFull,
                     contentDescription = "Launch full Ondi app",
                     tint = Color(0xFF6EE7B7),
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(17.dp)
                 )
             }
         }
@@ -1015,11 +1023,14 @@ private fun SimulatedWebView(
         delay(220L)
         debouncedHtml = html
     }
+    val cleanedHtml = remember(debouncedHtml) {
+        LivePreviewParser.cleanHtmlForPreview(debouncedHtml, virtualWidthPx = 360)
+    }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(top = if (compact) 24.dp else 30.dp, bottom = 10.dp)
+            .padding(top = if (compact) 20.dp else 24.dp, bottom = 8.dp)
             .testTag("phone_simulator_webview")
     ) {
         AndroidView(
@@ -1030,15 +1041,23 @@ private fun SimulatedWebView(
                     settings.domStorageEnabled = true
                     settings.allowFileAccess = false
                     settings.allowContentAccess = false
+                    // Scale full 360px Infinix Hot 60i virtual phone viewport down cleanly into the mini frame
+                    settings.useWideViewPort = true
+                    settings.loadWithOverviewMode = true
+                    settings.textZoom = 100
+                    settings.setSupportZoom(true)
+                    settings.builtInZoomControls = true
+                    settings.displayZoomControls = false
+                    setInitialScale(0)
                     setBackgroundColor(android.graphics.Color.parseColor("#121517"))
                 }
             },
             update = { webView ->
-                if (webView.tag != debouncedHtml) {
-                    webView.tag = debouncedHtml
+                if (webView.tag != cleanedHtml) {
+                    webView.tag = cleanedHtml
                     webView.loadDataWithBaseURL(
                         "about:blank",
-                        debouncedHtml,
+                        cleanedHtml,
                         "text/html",
                         "UTF-8",
                         null

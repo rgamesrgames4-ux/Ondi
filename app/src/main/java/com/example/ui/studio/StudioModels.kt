@@ -14,24 +14,24 @@ enum class StudioTemplate(
         fileName = "home_screen.dart",
         breadcrumb = "lib > screens > home_screen.dart",
         languageLabel = "Dart",
-        statusDeviceName = "Phone 17 Pro",
-        statusOsVersion = "Flutter 3.29",
+        statusDeviceName = "Infinix Hot 60i",
+        statusOsVersion = "720×1600 · 20:9",
         statusClock = "3:12"
     ),
     CHAT_LIST(
         fileName = "ChatListScreen.tsx",
         breadcrumb = "src > screens > ChatListScreen.tsx",
         languageLabel = "TSX",
-        statusDeviceName = "Phone 17 Pro",
-        statusOsVersion = "Preview OS",
+        statusDeviceName = "Infinix Hot 60i",
+        statusOsVersion = "720×1600 · 20:9",
         statusClock = "7:17"
     ),
     WEB_PREVIEW(
         fileName = "index.html",
         breadcrumb = "web > index.html",
         languageLabel = "HTML",
-        statusDeviceName = "Phone 17 Pro",
-        statusOsVersion = "Live WebView",
+        statusDeviceName = "Infinix Hot 60i",
+        statusOsVersion = "WebView · 360px",
         statusClock = "9:41"
     )
 }

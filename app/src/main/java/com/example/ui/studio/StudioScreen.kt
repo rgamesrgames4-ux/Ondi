@@ -153,15 +153,18 @@ fun StudioScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(Color(0xFF181A1F))
-                .padding(start = 14.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
+                .padding(start = 10.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f)
+            ) {
                 Box(
                     modifier = Modifier
-                        .size(26.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .size(24.dp)
+                        .clip(RoundedCornerShape(7.dp))
                         .background(Color(0xFFC1F0DF)),
                     contentAlignment = Alignment.Center
                 ) {
@@ -169,23 +172,27 @@ fun StudioScreen(
                         text = "O",
                         fontFamily = OutfitFontFamily,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp,
+                        fontSize = 13.sp,
                         color = Color(0xFF163329)
                     )
                 }
-                Spacer(modifier = Modifier.width(8.dp))
-                Column {
+                Spacer(modifier = Modifier.width(6.dp))
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "Ondi Studio",
                         fontFamily = OutfitFontFamily,
                         fontWeight = FontWeight.SemiBold,
-                        fontSize = 15.sp,
-                        color = Color(0xFFF3F4F6)
+                        fontSize = 14.sp,
+                        color = Color(0xFFF3F4F6),
+                        maxLines = 1,
+                        softWrap = false
                     )
                     Text(
-                        text = "Live Simulator + Editor",
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.5.sp),
-                        color = Color(0xFF9CA3AF)
+                        text = "Infinix Hot 60i · Live",
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                        color = Color(0xFF9CA3AF),
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
@@ -210,7 +217,7 @@ fun StudioScreen(
                         },
                         contentDescription = "Switch split layout",
                         tint = Color(0xFFE5E7EB),
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(19.dp)
                     )
                 }
 
@@ -229,7 +236,7 @@ fun StudioScreen(
                         imageVector = Icons.Rounded.Smartphone,
                         contentDescription = "Toggle simulator only",
                         tint = if (layoutMode == StudioLayoutMode.PREVIEW_ONLY) Color(0xFF6EE7B7) else Color(0xFF9CA3AF),
-                        modifier = Modifier.size(19.dp)
+                        modifier = Modifier.size(18.dp)
                     )
                 }
 
@@ -248,7 +255,7 @@ fun StudioScreen(
                         imageVector = Icons.Rounded.Code,
                         contentDescription = "Toggle editor only",
                         tint = if (layoutMode == StudioLayoutMode.CODE_ONLY) Color(0xFF6EE7B7) else Color(0xFF9CA3AF),
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(19.dp)
                     )
                 }
 
@@ -258,23 +265,26 @@ fun StudioScreen(
                     shape = RoundedCornerShape(16.dp),
                     color = Color(0xFFC1F0DF),
                     modifier = Modifier
-                        .padding(start = 2.dp, end = 6.dp)
+                        .padding(start = 2.dp, end = 2.dp)
                         .testTag("studio_run_full_app")
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.PlayArrow,
                             contentDescription = "Run Ondi App",
                             tint = Color(0xFF142620),
-                            modifier = Modifier.size(15.dp)
+                            modifier = Modifier.size(14.dp)
                         )
+                        Spacer(modifier = Modifier.width(2.dp))
                         Text(
                             text = "App",
                             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                            color = Color(0xFF142620)
+                            color = Color(0xFF142620),
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                 }

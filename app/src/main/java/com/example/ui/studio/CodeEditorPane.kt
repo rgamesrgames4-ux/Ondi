@@ -254,23 +254,28 @@ fun CodeEditorPane(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(Color(0xFF007ACC))
-                .padding(horizontal = 12.dp, vertical = 4.dp),
+                .padding(horizontal = 8.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "main*  •  $lineCount lines",
+                text = "main* · ${lineCount}L",
                 fontFamily = PlusJakartaSansFontFamily,
                 fontWeight = FontWeight.Medium,
-                fontSize = 10.sp,
-                color = Color.White
+                fontSize = 9.5.sp,
+                color = Color.White,
+                maxLines = 1,
+                softWrap = false
             )
+            Spacer(modifier = Modifier.width(6.dp))
             Text(
-                text = "UTF-8  •  ${activeTemplate.languageLabel}  •  Live Sync",
+                text = "${activeTemplate.languageLabel} · Live Sync",
                 fontFamily = PlusJakartaSansFontFamily,
                 fontWeight = FontWeight.Medium,
-                fontSize = 10.sp,
-                color = Color.White
+                fontSize = 9.5.sp,
+                color = Color.White,
+                maxLines = 1,
+                softWrap = false
             )
         }
     }

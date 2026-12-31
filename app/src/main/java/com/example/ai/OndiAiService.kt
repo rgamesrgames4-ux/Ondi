@@ -123,10 +123,24 @@ class OndiAiService(private val context: Context) {
         onPartialText: (String) -> Unit
     ): String {
         if (com.google.firebase.FirebaseApp.getApps(context).isEmpty()) {
-            val initialized = com.google.firebase.FirebaseApp.initializeApp(context)
-            if (initialized == null) {
+            val initError = try {
+                com.google.firebase.FirebaseApp.initializeApp(context)
+                null
+            } catch (e: Exception) {
+                e
+            }
+            if (com.google.firebase.FirebaseApp.getApps(context).isEmpty()) {
+                val res = context.resources
+                val pkg = context.packageName
+                val hasAppId = res.getIdentifier("google_app_id", "string", pkg) != 0
+                val hasApiKey = res.getIdentifier("google_api_key", "string", pkg) != 0
+                val hasProjectId = res.getIdentifier("project_id", "string", pkg) != 0
+                val detail = "pkg=$pkg, google_app_id=$hasAppId, api_key=$hasApiKey, project_id=$hasProjectId" +
+                    (initError?.message?.let { ", err=$it" } ?: "")
                 throw IllegalStateException(
-                    "Default FirebaseApp is not initialized. File app/google-services.json belum ikut ter-bundle saat build APK — pastikan file tersebut ada di folder app/ (atau GitHub Secret GOOGLE_SERVICES_JSON) lalu build ulang."
+                    "Default FirebaseApp is not initialized ($detail). " +
+                        "APK ini ter-build tanpa app/google-services.json. " +
+                        "Push perubahan terbaru ke GitHub, pastikan Secret GOOGLE_SERVICES_JSON terisi di Repository secrets, lalu build ulang & install APK terbaru."
                 )
             }
         }
@@ -153,17 +167,35 @@ class OndiAiService(private val context: Context) {
             text(userPrompt.ifBlank { "Please analyze this image clearly and concisely." })
         }
 
-        return runWithFallback(selectedModel) { model ->
-            val chat = model.startChat(history = chatHistory)
-            val accumulated = StringBuilder()
-            chat.sendMessageStream(userContent).collect { chunk ->
-                val delta = chunk.text
-                if (!delta.isNullOrEmpty()) {
-                    accumulated.append(delta)
-                    onPartialText(accumulated.toString())
+        return try {
+            runWithFallback(selectedModel) { model ->
+                val chat = model.startChat(history = chatHistory)
+                val accumulated = StringBuilder()
+                chat.sendMessageStream(userContent).collect { chunk ->
+                    val delta = chunk.text
+                    if (!delta.isNullOrEmpty()) {
+                        accumulated.append(delta)
+                        onPartialText(accumulated.toString())
+                    }
                 }
+                accumulated.toString()
             }
-            accumulated.toString()
+        } catch (e: Exception) {
+            val msg = e.message.orEmpty()
+            if (msg.contains("app check", ignoreCase = true)) {
+                val hint = if (activeAppCheckProvider.startsWith("Debug")) {
+                    val token = readLocalDebugTokenIfDebug(context)
+                    if (token != null) {
+                        "\n\nDebug token HP Anda:\n$token\nDaftarkan token ini di Firebase Console → App Check → Apps → com.aistudio.ondi.yqbkmp → Manage debug tokens."
+                    } else {
+                        "\n\nDaftarkan debug token HP di Firebase Console → App Check → Apps → com.aistudio.ondi.yqbkmp → Manage debug tokens."
+                    }
+                } else {
+                    "\n\nPastikan file app/src/main/res/values/firebase_applet_config.xml (recaptcha_site_key) ikut ter-push ke GitHub dan Google Play Services aktif di HP."
+                }
+                throw IllegalStateException("$msg\n(Provider: $activeAppCheckProvider)$hint", e)
+            }
+            throw e
         }
     }
 

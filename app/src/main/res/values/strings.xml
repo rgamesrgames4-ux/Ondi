@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">Ondi</string>
+    <string name="greeting_prefix">Hello</string>
+    <string name="greeting_subtitle">Let\'s make today a little lighter</string>
+    <string name="talk_with_ondi_title">Talk with\nOndi</string>
+    <string name="talk_with_ondi_hint">Let\'s try it now</string>
+    <string name="new_chat">New chat</string>
+    <string name="badge_new">New</string>
+    <string name="search_by_image_title">Search by\nimage</string>
+    <string name="recent_chats">Recent chats</string>
+    <string name="see_all">See all</string>
+    <string name="ask_ondi_placeholder">Ask Ondi anything...</string>
+    <string name="cd_send_message">Send message</string>
+    <string name="cd_attach_image">Attach image</string>
+    <string name="cd_model_selector">Select Ondi model</string>
+    <string name="cd_profile_avatar">Open profile and preferences</string>
+    <string name="cd_back">Go back</string>
+    <string name="cd_more_options">More options</string>
+    <string name="cd_toggle_mic">Toggle microphone</string>
+    <string name="cd_copy_message">Copy message</string>
+    <string name="cd_pick_photo">Pick photo from gallery</string>
+</resources>

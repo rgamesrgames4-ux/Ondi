@@ -1,0 +1,6 @@
+{
+  "name": "Ondi",
+  "description": "Asisten AI minimalis bergaya editorial pastel dengan chat, mode suara, dan pencarian gambar.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

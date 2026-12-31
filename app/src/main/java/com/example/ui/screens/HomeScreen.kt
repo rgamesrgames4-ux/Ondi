@@ -253,7 +253,7 @@ fun HomeScreen(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(top = 18.dp, bottom = 12.dp)
+                                .padding(top = 12.dp, bottom = 6.dp)
                         ) {
                             Text(
                                 text = "${stringResource(R.string.greeting_prefix)} $userName",
@@ -283,7 +283,7 @@ fun HomeScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(248.dp),
+                                .height(228.dp),
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             // Tall Left Card: Talk with Ondi (Mint + rotating sunburst rays)
@@ -473,7 +473,7 @@ fun HomeScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(top = 14.dp, bottom = 0.dp),
+                            .padding(top = 8.dp, bottom = 0.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {

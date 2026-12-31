@@ -86,6 +86,12 @@ class OndiViewModel(application: Application) : AndroidViewModel(application) {
             initialValue = emptyList()
         )
 
+    init {
+        viewModelScope.launch {
+            OndiDatabase.seedStarterChatsIfEmpty(dao)
+        }
+    }
+
     @OptIn(ExperimentalCoroutinesApi::class)
     val activeMessages: StateFlow<List<ChatMessageEntity>> = _activeSessionId
         .flatMapLatest { sessionId ->

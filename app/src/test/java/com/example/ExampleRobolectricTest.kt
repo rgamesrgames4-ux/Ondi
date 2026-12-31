@@ -78,9 +78,9 @@ class ExampleRobolectricTest {
       ```
       Penjelasan ekstra yang tidak boleh bocor.
     """.trimIndent()
-    val cleaned = LivePreviewParser.cleanHtmlForPreview(dirtyHtml, virtualWidthPx = 360)
+    val cleaned = LivePreviewParser.cleanHtmlForPreview(dirtyHtml)
     assertFalse(cleaned.contains("```"))
     assertFalse(cleaned.contains("Penjelasan ekstra"))
-    assertTrue(cleaned.contains("width=360"))
+    assertTrue(cleaned.contains("width=device-width"))
   }
 }

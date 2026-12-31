@@ -93,9 +93,9 @@ object LivePreviewParser {
 
     /**
      * Strips accidental markdown code fences (```html ... ```) and trailing prose copied from chat,
-     * and sets a virtual 360px mobile viewport so WebView scales cleanly like a mini Infinix Hot 60i.
+     * and ensures a clean mobile viewport for the 360dp virtual Infinix Hot 60i WebView.
      */
-    fun cleanHtmlForPreview(rawCode: String, virtualWidthPx: Int = 360): String {
+    fun cleanHtmlForPreview(rawCode: String): String {
         var html = rawCode.trim()
 
         // If user pasted a full chat reply containing a ```html ... ``` fenced block, extract it cleanly.
@@ -126,8 +126,9 @@ object LivePreviewParser {
             html = html.substring(0, endTagIdx + "</html>".length)
         }
 
-        val viewportMeta =
-            """<meta name="viewport" content="width=$virtualWidthPx, maximum-scale=5.0, user-scalable=yes">"""
+        if (html.isBlank()) return rawCode
+
+        val viewportMeta = """<meta name="viewport" content="width=device-width, initial-scale=1.0">"""
         val existingViewport = Regex("""<meta[^>]*name=["']viewport["'][^>]*>""", RegexOption.IGNORE_CASE)
         html = when {
             existingViewport.containsMatchIn(html) ->
@@ -140,12 +141,6 @@ object LivePreviewParser {
                 """<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8">$viewportMeta</head><body>$html</body></html>"""
         }
 
-        val guardCss = """<style id="ondi-sim-guard">html,body{max-width:${virtualWidthPx}px;overflow-x:hidden;box-sizing:border-box;}*,*::before,*::after{box-sizing:border-box;}</style>"""
-        html = if (html.contains("</head>", ignoreCase = true)) {
-            html.replaceFirst(Regex("""</head>""", RegexOption.IGNORE_CASE), "$guardCss\n</head>")
-        } else {
-            "$guardCss\n$html"
-        }
         return html
     }
 

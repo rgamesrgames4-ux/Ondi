@@ -1,7 +1,9 @@
 package com.example.ui.studio
 
 import android.annotation.SuppressLint
+import android.webkit.WebChromeClient
 import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -68,9 +70,11 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -79,6 +83,7 @@ import com.example.ui.components.OndiSunburstBackground
 import com.example.ui.theme.OutfitFontFamily
 import com.example.ui.theme.PlusJakartaSansFontFamily
 import kotlinx.coroutines.delay
+import kotlin.math.roundToInt
 
 @Composable
 fun PhoneSimulatorPane(
@@ -245,6 +250,10 @@ fun PhoneSimulatorPane(
                         modifier = Modifier
                             .align(Alignment.TopCenter)
                             .fillMaxWidth()
+                            .then(
+                                if (isHtmlPreview) Modifier.background(Color.Black.copy(alpha = 0.28f))
+                                else Modifier
+                            )
                             .zIndex(5f)
                     )
 
@@ -1020,50 +1029,76 @@ private fun SimulatedWebView(
 ) {
     var debouncedHtml by remember { mutableStateOf(html) }
     LaunchedEffect(html) {
-        delay(220L)
+        delay(200L)
         debouncedHtml = html
     }
     val cleanedHtml = remember(debouncedHtml) {
-        LivePreviewParser.cleanHtmlForPreview(debouncedHtml, virtualWidthPx = 360)
+        LivePreviewParser.cleanHtmlForPreview(debouncedHtml)
     }
 
-    Box(
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .padding(top = if (compact) 20.dp else 24.dp, bottom = 8.dp)
+            .padding(top = if (compact) 22.dp else 26.dp, bottom = 8.dp)
             .testTag("phone_simulator_webview")
     ) {
-        AndroidView(
-            modifier = Modifier.fillMaxSize(),
-            factory = { ctx ->
-                WebView(ctx).apply {
-                    settings.javaScriptEnabled = true
-                    settings.domStorageEnabled = true
-                    settings.allowFileAccess = false
-                    settings.allowContentAccess = false
-                    // Scale full 360px Infinix Hot 60i virtual phone viewport down cleanly into the mini frame
-                    settings.useWideViewPort = true
-                    settings.loadWithOverviewMode = true
-                    settings.textZoom = 100
-                    settings.setSupportZoom(true)
-                    settings.builtInZoomControls = true
-                    settings.displayZoomControls = false
-                    setInitialScale(0)
-                    setBackgroundColor(android.graphics.Color.parseColor("#121517"))
-                }
-            },
-            update = { webView ->
-                if (webView.tag != cleanedHtml) {
-                    webView.tag = cleanedHtml
-                    webView.loadDataWithBaseURL(
-                        "about:blank",
-                        cleanedHtml,
-                        "text/html",
-                        "UTF-8",
-                        null
+        // Measure real 360dp Infinix Hot 60i virtual phone screen and scale the native WebView view smoothly.
+        val virtualWidthDp = 360.dp
+        val scale = (maxWidth.value / virtualWidthDp.value).coerceIn(0.25f, 1.0f)
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .layout { measurable, constraints ->
+                    val virtualW = virtualWidthDp.roundToPx()
+                    val virtualH = (constraints.maxHeight / scale).roundToInt().coerceAtLeast(1)
+                    val placeable = measurable.measure(
+                        Constraints.fixed(virtualW, virtualH)
                     )
+                    layout(constraints.maxWidth, constraints.maxHeight) {
+                        placeable.place(0, 0)
+                    }
                 }
-            }
-        )
+        ) {
+            AndroidView(
+                modifier = Modifier.fillMaxSize(),
+                factory = { ctx ->
+                    WebView(ctx).apply {
+                        webViewClient = WebViewClient()
+                        webChromeClient = WebChromeClient()
+                        settings.javaScriptEnabled = true
+                        settings.domStorageEnabled = true
+                        settings.allowFileAccess = false
+                        settings.allowContentAccess = false
+                        settings.useWideViewPort = false
+                        settings.loadWithOverviewMode = false
+                        settings.textZoom = 100
+                        settings.builtInZoomControls = false
+                        settings.displayZoomControls = false
+                        pivotX = 0f
+                        pivotY = 0f
+                        scaleX = scale
+                        scaleY = scale
+                        setBackgroundColor(android.graphics.Color.parseColor("#121517"))
+                    }
+                },
+                update = { webView ->
+                    webView.pivotX = 0f
+                    webView.pivotY = 0f
+                    if (webView.scaleX != scale) webView.scaleX = scale
+                    if (webView.scaleY != scale) webView.scaleY = scale
+                    if (webView.tag != cleanedHtml) {
+                        webView.tag = cleanedHtml
+                        webView.loadDataWithBaseURL(
+                            "about:blank",
+                            cleanedHtml,
+                            "text/html",
+                            "UTF-8",
+                            null
+                        )
+                    }
+                }
+            )
+        }
     }
 }

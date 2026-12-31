@@ -88,7 +88,7 @@ fun StudioScreen(
     }
     var frameStyle by remember { mutableStateOf(DeviceFrameStyle.IPHONE_ISLAND) }
     var layoutMode by remember { mutableStateOf(StudioLayoutMode.AUTO) }
-    var splitFraction by remember { mutableFloatStateOf(0.47f) }
+    var splitFraction by remember { mutableFloatStateOf(0.56f) }
 
     val activeCode = if (activeTemplate == StudioTemplate.ONDI_HOME) ondiCode else chatListCode
     val ondiConfig = remember(ondiCode) { LivePreviewParser.parseOndiConfig(ondiCode) }

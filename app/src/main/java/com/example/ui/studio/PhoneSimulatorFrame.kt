@@ -97,18 +97,18 @@ fun PhoneSimulatorPane(
         StudioTemplate.CHAT_LIST -> chatListConfig.darkMode
     }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(Color(0xFF14161A))
-            .padding(horizontal = 10.dp, vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
+        Column(
+            modifier = modifier
+                .fillMaxSize()
+                .background(Color(0xFF14161A))
+                .padding(horizontal = 8.dp, vertical = 4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
         // Subtle macOS/Xcode simulator header bar matching screenshot 2
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 6.dp, vertical = 2.dp),
+                .padding(horizontal = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -146,7 +146,7 @@ fun PhoneSimulatorPane(
             }
         }
 
-        Spacer(modifier = Modifier.height(6.dp))
+        Spacer(modifier = Modifier.height(4.dp))
 
         // Responsive Titanium Phone Frame centered cleanly in available space
         BoxWithConstraints(
@@ -155,10 +155,10 @@ fun PhoneSimulatorPane(
                 .fillMaxWidth(),
             contentAlignment = Alignment.Center
         ) {
-            val targetAspect = 0.485f // Tall modern phone ratio
+            val targetAspect = 0.54f
             val maxW = maxWidth
             val maxH = maxHeight
-            val frameWidth = minOf(maxW, maxH * targetAspect).coerceAtLeast(145.dp)
+            val frameWidth = minOf(maxW, maxH * targetAspect).coerceAtLeast(155.dp)
             val frameHeight = minOf(maxH, frameWidth / targetAspect)
             val outerCorner = if (frameStyle == DeviceFrameStyle.FRAMELESS) 18.dp else 32.dp
             val bezelPadding = if (frameStyle == DeviceFrameStyle.FRAMELESS) 0.dp else 6.dp

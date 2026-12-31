@@ -229,7 +229,7 @@ fun CodeEditorPane(
                     value = code,
                     onValueChange = onCodeChange,
                     modifier = Modifier
-                        .fillMaxHeight()
+                        .width(640.dp)
                         .testTag("studio_code_editor_input"),
                     textStyle = TextStyle(
                         fontFamily = JetBrainsMonoFontFamily,

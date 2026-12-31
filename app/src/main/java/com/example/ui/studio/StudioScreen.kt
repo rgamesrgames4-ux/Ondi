@@ -37,6 +37,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -86,34 +87,54 @@ fun StudioScreen(
                 ?: StudioTemplates.CHAT_LIST_CODE
         )
     }
+    var webCode by remember {
+        mutableStateOf(
+            prefs.getString("code_web", StudioTemplates.WEB_GAME_HTML)
+                ?: StudioTemplates.WEB_GAME_HTML
+        )
+    }
     var frameStyle by remember { mutableStateOf(DeviceFrameStyle.IPHONE_ISLAND) }
-    var layoutMode by remember { mutableStateOf(StudioLayoutMode.AUTO) }
-    var splitFraction by remember { mutableFloatStateOf(0.56f) }
+    var layoutMode by remember { mutableStateOf(StudioLayoutMode.SIDE_BY_SIDE) }
+    var splitFraction by remember { mutableFloatStateOf(0.46f) }
+    var syncTick by remember { mutableIntStateOf(0) }
 
-    val activeCode = if (activeTemplate == StudioTemplate.ONDI_HOME) ondiCode else chatListCode
+    val activeCode = when (activeTemplate) {
+        StudioTemplate.ONDI_HOME -> ondiCode
+        StudioTemplate.CHAT_LIST -> chatListCode
+        StudioTemplate.WEB_PREVIEW -> webCode
+    }
     val ondiConfig = remember(ondiCode) { LivePreviewParser.parseOndiConfig(ondiCode) }
     val chatListConfig = remember(chatListCode) { LivePreviewParser.parseChatListConfig(chatListCode) }
 
     fun updateActiveCode(newCode: String) {
-        if (activeTemplate == StudioTemplate.ONDI_HOME) {
-            ondiCode = newCode
-            prefs.edit().putString("code_ondi", newCode).apply()
-        } else {
-            chatListCode = newCode
-            prefs.edit().putString("code_chatlist", newCode).apply()
+        when (activeTemplate) {
+            StudioTemplate.ONDI_HOME -> {
+                ondiCode = newCode
+                prefs.edit().putString("code_ondi", newCode).apply()
+            }
+            StudioTemplate.CHAT_LIST -> {
+                chatListCode = newCode
+                prefs.edit().putString("code_chatlist", newCode).apply()
+            }
+            StudioTemplate.WEB_PREVIEW -> {
+                webCode = newCode
+                prefs.edit().putString("code_web", newCode).apply()
+            }
         }
+        syncTick += 1
     }
 
     fun selectTemplate(template: StudioTemplate) {
         activeTemplate = template
         prefs.edit().putString("active_template", template.name).apply()
+        syncTick += 1
     }
 
     fun resetActiveCode() {
-        val fresh = if (activeTemplate == StudioTemplate.ONDI_HOME) {
-            StudioTemplates.ONDI_HOME_CODE
-        } else {
-            StudioTemplates.CHAT_LIST_CODE
+        val fresh = when (activeTemplate) {
+            StudioTemplate.ONDI_HOME -> StudioTemplates.ONDI_HOME_CODE
+            StudioTemplate.CHAT_LIST -> StudioTemplates.CHAT_LIST_CODE
+            StudioTemplate.WEB_PREVIEW -> StudioTemplates.WEB_GAME_HTML
         }
         updateActiveCode(fresh)
         onShowMessage("Template reset")
@@ -275,6 +296,8 @@ fun StudioScreen(
             val simulatorContent: @Composable (Modifier) -> Unit = { mod ->
                 PhoneSimulatorPane(
                     template = activeTemplate,
+                    rawCode = activeCode,
+                    syncTick = syncTick,
                     ondiConfig = ondiConfig,
                     chatListConfig = chatListConfig,
                     frameStyle = frameStyle,

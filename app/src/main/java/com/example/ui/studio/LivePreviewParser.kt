@@ -80,31 +80,46 @@ object LivePreviewParser {
         )
     }
 
+    fun isHtmlCode(code: String): Boolean {
+        val trimmed = code.trimStart().lowercase()
+        return trimmed.contains("<!doctype html") ||
+            trimmed.contains("<html") ||
+            trimmed.contains("<body") ||
+            trimmed.contains("<canvas") ||
+            trimmed.contains("<script") ||
+            (trimmed.contains("<style") && trimmed.contains("<")) ||
+            (trimmed.contains("<div") && trimmed.contains("</div>"))
+    }
+
     fun toggleBooleanInCode(code: String, key: String): String {
         val current = extractBoolean(code, key) ?: false
-        val regex = Regex("""\b$key\s*=\s*(true|false)""")
-        return if (regex.containsMatchIn(code)) {
-            code.replaceFirst(regex, "$key = ${!current}")
-        } else {
-            code
-        }
+        val regex = Regex("""(\b$key\s*[=:]\s*)(true|false)\b""")
+        val match = regex.find(code) ?: return code
+        return code.replaceRange(match.range, "${match.groupValues[1]}${!current}")
     }
 
     fun replaceStringInCode(code: String, key: String, newValue: String): String {
         val safe = newValue.replace("\"", "'")
-        val regex = Regex("""(\b$key\s*=\s*)(["'])(.*?)\2""")
+        val regex = Regex("""(\b$key\s*[=:]\s*)(["'])(.*?)\2""")
         val match = regex.find(code) ?: return code
         return code.replaceRange(match.range, "${match.groupValues[1]}\"$safe\"")
     }
 
     private fun extractString(code: String, key: String): String? {
-        val regex = Regex("""\b$key\s*=\s*(["'])(.*?)\1""")
+        val regex = Regex("""\b$key\s*[=:]\s*(["'])(.*?)\1""")
         return regex.find(code)?.groupValues?.getOrNull(2)
     }
 
     private fun extractBoolean(code: String, key: String): Boolean? {
-        val regex = Regex("""\b$key\s*=\s*(true|false)\b""")
-        return regex.find(code)?.groupValues?.getOrNull(1)?.toBooleanStrictOrNull()
+        val regex = Regex("""\b$key\s*[=:]\s*(true|false)\b""")
+        val direct = regex.find(code)?.groupValues?.getOrNull(1)?.toBooleanStrictOrNull()
+        if (direct != null) return direct
+        if (key == "darkMode") {
+            val theme = extractString(code, "theme")?.lowercase()
+            if (theme == "dark") return true
+            if (theme == "light") return false
+        }
+        return null
     }
 
     private fun extractColor(code: String, key: String): Color? {
@@ -116,6 +131,10 @@ object LivePreviewParser {
         val cleaned = hex.removePrefix("#").removePrefix("0x").removePrefix("0X").trim()
         return try {
             when (cleaned.length) {
+                3 -> {
+                    val expanded = "${cleaned[0]}${cleaned[0]}${cleaned[1]}${cleaned[1]}${cleaned[2]}${cleaned[2]}"
+                    Color(("FF$expanded").toLong(16))
+                }
                 6 -> Color(("FF$cleaned").toLong(16))
                 8 -> Color(cleaned.toLong(16))
                 else -> null

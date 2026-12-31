@@ -25,6 +25,14 @@ enum class StudioTemplate(
         statusDeviceName = "Phone 17 Pro",
         statusOsVersion = "Preview OS",
         statusClock = "7:17"
+    ),
+    WEB_PREVIEW(
+        fileName = "index.html",
+        breadcrumb = "web > index.html",
+        languageLabel = "HTML",
+        statusDeviceName = "Phone 17 Pro",
+        statusOsVersion = "Live WebView",
+        statusClock = "9:41"
     )
 }
 
@@ -154,5 +162,47 @@ export function ChatListScreen() {
     </Chat.Screen>
   );
 }
+""".trimIndent()
+
+    val WEB_GAME_HTML: String = """
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  body {
+    margin: 0; font-family: sans-serif;
+    background: #121517; color: #f7f6f2;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    height: 100vh; overflow: hidden;
+  }
+  h2 { margin: 8px 0 4px; font-size: 16px; color: #c1f0df; }
+  p { margin: 0 0 12px; font-size: 12px; color: #9ea4a0; }
+  #score { font-size: 28px; font-weight: 700; margin-bottom: 12px; }
+  #star {
+    width: 68px; height: 68px; border-radius: 50%;
+    border: none; background: #f06a3e; color: #fff;
+    font-size: 28px; cursor: pointer;
+    box-shadow: 0 6px 20px rgba(240,106,62,0.45);
+    transition: transform 0.1s;
+  }
+  #star:active { transform: scale(0.88); }
+</style>
+</head>
+<body>
+  <h2>Tap Star Mini Game</h2>
+  <p>Edit kode HTML di kanan!</p>
+  <div id="score">0</div>
+  <button id="star" onclick="hit()">★</button>
+  <script>
+    let s = 0;
+    function hit() {
+      s++;
+      document.getElementById('score').textContent = s;
+    }
+  </script>
+</body>
+</html>
 """.trimIndent()
 }

@@ -84,7 +84,11 @@ fun CodeEditorPane(
         ) {
             StudioTemplate.entries.forEach { tab ->
                 val isSelected = tab == activeTemplate
-                val dotColor = if (tab == StudioTemplate.ONDI_HOME) Color(0xFF42A5F5) else Color(0xFF26C6DA)
+                val dotColor = when (tab) {
+                    StudioTemplate.ONDI_HOME -> Color(0xFF42A5F5)
+                    StudioTemplate.CHAT_LIST -> Color(0xFF26C6DA)
+                    StudioTemplate.WEB_PREVIEW -> Color(0xFFF97316)
+                }
                 Box(
                     modifier = Modifier
                         .background(if (isSelected) activeTabBg else tabBarBg)
@@ -157,18 +161,20 @@ fun CodeEditorPane(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.horizontalScroll(rememberScrollState())
             ) {
-                EditorQuickChip(
-                    icon = Icons.Rounded.DarkMode,
-                    label = "Theme",
-                    onClick = onToggleTheme,
-                    testTag = "editor_chip_theme"
-                )
-                EditorQuickChip(
-                    icon = Icons.Rounded.NewReleases,
-                    label = if (activeTemplate == StudioTemplate.ONDI_HOME) "Badge" else "Search",
-                    onClick = onToggleBadgeOrSearch,
-                    testTag = "editor_chip_toggle"
-                )
+                if (activeTemplate != StudioTemplate.WEB_PREVIEW) {
+                    EditorQuickChip(
+                        icon = Icons.Rounded.DarkMode,
+                        label = "Theme",
+                        onClick = onToggleTheme,
+                        testTag = "editor_chip_theme"
+                    )
+                    EditorQuickChip(
+                        icon = Icons.Rounded.NewReleases,
+                        label = if (activeTemplate == StudioTemplate.ONDI_HOME) "Badge" else "Search",
+                        onClick = onToggleBadgeOrSearch,
+                        testTag = "editor_chip_toggle"
+                    )
+                }
                 EditorQuickChip(
                     icon = Icons.Rounded.ContentCopy,
                     label = "Copy",

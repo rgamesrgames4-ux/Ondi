@@ -34,10 +34,14 @@ class ExampleRobolectricTest {
     composeTestRule.onNodeWithTag("editor_tab_chat_list").performClick()
     composeTestRule.waitForIdle()
     composeTestRule.onNodeWithText("Whatsapp").assertIsDisplayed()
+
+    composeTestRule.onNodeWithTag("editor_tab_web_preview").performClick()
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag("phone_simulator_webview").assertIsDisplayed()
   }
 
   @Test
-  fun `live parser updates greeting badge and dark mode from code edits`() {
+  fun `live parser updates greeting badge dark mode colon syntax and html detection`() {
     val updated = LivePreviewParser.replaceStringInCode(
       StudioTemplates.ONDI_HOME_CODE,
       "greeting",
@@ -50,5 +54,18 @@ class ExampleRobolectricTest {
     assertEquals("Hello Budi", config.greeting)
     assertFalse(config.showBadge)
     assertTrue(config.darkMode)
+
+    val colonConfig = LivePreviewParser.parseOndiConfig(
+      """
+        greeting: "Halo Dunia"
+        theme: "dark"
+        mintColor: "#0f8"
+      """.trimIndent()
+    )
+    assertEquals("Halo Dunia", colonConfig.greeting)
+    assertTrue(colonConfig.darkMode)
+    assertEquals(LivePreviewParser.parseHexColor("#00ff88"), colonConfig.mintColor)
+    assertTrue(LivePreviewParser.isHtmlCode(StudioTemplates.WEB_GAME_HTML))
+    assertFalse(LivePreviewParser.isHtmlCode(StudioTemplates.ONDI_HOME_CODE))
   }
 }

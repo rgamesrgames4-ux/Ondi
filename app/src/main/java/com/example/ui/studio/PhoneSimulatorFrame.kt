@@ -1,9 +1,9 @@
 package com.example.ui.studio
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
+import android.annotation.SuppressLint
+import android.webkit.WebView
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -52,6 +52,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -72,14 +73,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.zIndex
 import com.example.ui.components.OndiSunburstBackground
 import com.example.ui.theme.OutfitFontFamily
 import com.example.ui.theme.PlusJakartaSansFontFamily
+import kotlinx.coroutines.delay
 
 @Composable
 fun PhoneSimulatorPane(
     template: StudioTemplate,
+    rawCode: String,
+    syncTick: Int,
     ondiConfig: OndiPreviewConfig,
     chatListConfig: ChatListPreviewConfig,
     frameStyle: DeviceFrameStyle,
@@ -92,39 +97,57 @@ fun PhoneSimulatorPane(
     onOpenLiveImageSearch: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val isDarkPreview = when (template) {
-        StudioTemplate.ONDI_HOME -> ondiConfig.darkMode
-        StudioTemplate.CHAT_LIST -> chatListConfig.darkMode
+    val isHtmlPreview = template == StudioTemplate.WEB_PREVIEW || LivePreviewParser.isHtmlCode(rawCode)
+    val isDarkPreview = when {
+        isHtmlPreview -> true
+        template == StudioTemplate.ONDI_HOME -> ondiConfig.darkMode
+        else -> chatListConfig.darkMode
     }
+    var justSynced by remember { mutableStateOf(false) }
+    LaunchedEffect(syncTick) {
+        if (syncTick > 0) {
+            justSynced = true
+            delay(450L)
+            justSynced = false
+        }
+    }
+    val liveDotColor by animateColorAsState(
+        targetValue = if (justSynced) Color(0xFFFBBF24) else Color(0xFF34D399),
+        animationSpec = tween(220),
+        label = "sync_dot"
+    )
 
-        Column(
-            modifier = modifier
-                .fillMaxSize()
-                .background(Color(0xFF14161A))
-                .padding(horizontal = 8.dp, vertical = 4.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-        // Subtle macOS/Xcode simulator header bar matching screenshot 2
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(Color(0xFF14161A))
+            .padding(horizontal = 6.dp, vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        // Subtle macOS/Xcode simulator header bar
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 6.dp),
+                .padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Column {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = template.statusDeviceName,
                     style = MaterialTheme.typography.labelLarge.copy(
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold
                     ),
-                    color = Color(0xFFE5E7EB)
+                    color = Color(0xFFE5E7EB),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = template.statusOsVersion,
+                    text = if (isHtmlPreview) "Live WebView" else template.statusOsVersion,
                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.5.sp),
-                    color = Color(0xFF8C929C)
+                    color = Color(0xFF8C929C),
+                    maxLines = 1
                 )
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -132,16 +155,16 @@ fun PhoneSimulatorPane(
                     modifier = Modifier
                         .size(7.dp)
                         .clip(CircleShape)
-                        .background(Color(0xFF34D399))
+                        .background(liveDotColor)
                 )
-                Spacer(modifier = Modifier.width(5.dp))
+                Spacer(modifier = Modifier.width(4.dp))
                 Text(
-                    text = "LIVE",
+                    text = if (justSynced) "SYNC" else "LIVE",
                     style = MaterialTheme.typography.labelSmall.copy(
-                        fontSize = 9.5.sp,
-                        letterSpacing = 0.8.sp
+                        fontSize = 9.sp,
+                        letterSpacing = 0.6.sp
                     ),
-                    color = Color(0xFF6EE7B7)
+                    color = if (justSynced) Color(0xFFFDE68A) else Color(0xFF6EE7B7)
                 )
             }
         }
@@ -155,13 +178,13 @@ fun PhoneSimulatorPane(
                 .fillMaxWidth(),
             contentAlignment = Alignment.Center
         ) {
-            val targetAspect = 0.54f
+            val targetAspect = 0.50f
             val maxW = maxWidth
             val maxH = maxHeight
-            val frameWidth = minOf(maxW, maxH * targetAspect).coerceAtLeast(155.dp)
+            val frameWidth = minOf(maxW, maxH * targetAspect).coerceAtLeast(136.dp)
             val frameHeight = minOf(maxH, frameWidth / targetAspect)
-            val outerCorner = if (frameStyle == DeviceFrameStyle.FRAMELESS) 18.dp else 32.dp
-            val bezelPadding = if (frameStyle == DeviceFrameStyle.FRAMELESS) 0.dp else 6.dp
+            val outerCorner = if (frameStyle == DeviceFrameStyle.FRAMELESS) 18.dp else 30.dp
+            val bezelPadding = if (frameStyle == DeviceFrameStyle.FRAMELESS) 0.dp else 5.dp
 
             Box(
                 modifier = Modifier
@@ -178,10 +201,11 @@ fun PhoneSimulatorPane(
                     .padding(bezelPadding)
                     .testTag("phone_simulator_frame")
             ) {
-                val innerCorner = if (frameStyle == DeviceFrameStyle.FRAMELESS) 17.dp else 26.dp
-                val screenBg = when (template) {
-                    StudioTemplate.ONDI_HOME -> ondiConfig.bgColor
-                    StudioTemplate.CHAT_LIST -> chatListConfig.bgColor
+                val innerCorner = if (frameStyle == DeviceFrameStyle.FRAMELESS) 17.dp else 25.dp
+                val screenBg = when {
+                    isHtmlPreview -> Color(0xFF121517)
+                    template == StudioTemplate.ONDI_HOME -> ondiConfig.bgColor
+                    else -> chatListConfig.bgColor
                 }
 
                 Box(
@@ -190,27 +214,26 @@ fun PhoneSimulatorPane(
                         .clip(RoundedCornerShape(innerCorner))
                         .background(screenBg)
                 ) {
-                    // Simulated screen content with live animation switching between templates
-                    AnimatedContent(
-                        targetState = template,
-                        transitionSpec = { fadeIn() togetherWith fadeOut() },
-                        label = "sim_template"
-                    ) { current ->
-                        when (current) {
-                            StudioTemplate.ONDI_HOME -> SimulatedOndiHome(
-                                config = ondiConfig,
-                                compact = frameWidth < 210.dp,
-                                onTalkClick = onOpenLiveTalk,
-                                onNewChatClick = { onOpenLivePrompt("") },
-                                onImageSearchClick = onOpenLiveImageSearch,
-                                onPromptClick = { onOpenLivePrompt(it) }
-                            )
+                    // Direct live rendering (no AnimatedContent caching delay on edits)
+                    when {
+                        isHtmlPreview -> SimulatedWebView(
+                            html = rawCode,
+                            compact = frameWidth < 210.dp
+                        )
 
-                            StudioTemplate.CHAT_LIST -> SimulatedChatList(
-                                config = chatListConfig,
-                                compact = frameWidth < 210.dp
-                            )
-                        }
+                        template == StudioTemplate.ONDI_HOME -> SimulatedOndiHome(
+                            config = ondiConfig,
+                            compact = frameWidth < 210.dp,
+                            onTalkClick = onOpenLiveTalk,
+                            onNewChatClick = { onOpenLivePrompt("") },
+                            onImageSearchClick = onOpenLiveImageSearch,
+                            onPromptClick = { onOpenLivePrompt(it) }
+                        )
+
+                        else -> SimulatedChatList(
+                            config = chatListConfig,
+                            compact = frameWidth < 210.dp
+                        )
                     }
 
                     // Simulated status bar + notch / punch-hole overlay
@@ -978,5 +1001,50 @@ private fun SimulatedChatList(
                 modifier = Modifier.size(if (compact) 15.dp else 18.dp)
             )
         }
+    }
+}
+
+@SuppressLint("SetJavaScriptEnabled")
+@Composable
+private fun SimulatedWebView(
+    html: String,
+    compact: Boolean
+) {
+    var debouncedHtml by remember { mutableStateOf(html) }
+    LaunchedEffect(html) {
+        delay(220L)
+        debouncedHtml = html
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(top = if (compact) 24.dp else 30.dp, bottom = 10.dp)
+            .testTag("phone_simulator_webview")
+    ) {
+        AndroidView(
+            modifier = Modifier.fillMaxSize(),
+            factory = { ctx ->
+                WebView(ctx).apply {
+                    settings.javaScriptEnabled = true
+                    settings.domStorageEnabled = true
+                    settings.allowFileAccess = false
+                    settings.allowContentAccess = false
+                    setBackgroundColor(android.graphics.Color.parseColor("#121517"))
+                }
+            },
+            update = { webView ->
+                if (webView.tag != debouncedHtml) {
+                    webView.tag = debouncedHtml
+                    webView.loadDataWithBaseURL(
+                        "about:blank",
+                        debouncedHtml,
+                        "text/html",
+                        "UTF-8",
+                        null
+                    )
+                }
+            }
+        )
     }
 }
